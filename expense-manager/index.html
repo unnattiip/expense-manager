@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n  <meta name="theme-color" content="#f6f7fb">\n  <meta name="description" content="Rupee Ledger helps you manage expenses, income, salaries, businesses and financial reports.">
+  <title>Rupee Ledger — Smart Finance Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <h1>₹ Rupee Ledger</h1>
+      <p>Manage your money, your way.</p>
+      <div class="auth-tabs">
+        <button type="button" id="loginTab" class="primary">Login</button>
+        <button type="button" id="signupTab">Sign Up</button>
+      </div>
+      <form id="authForm">
+        <label>Email address
+          <input id="authEmail" type="email" required placeholder="Enter your email">
+        </label>
+        <label>Password
+          <input id="authPassword" type="password" required minlength="6" placeholder="Enter your password">
+        </label>
+        <button type="submit" id="authSubmit" class="primary">Login</button>
+        <p id="authMessage" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <nav id="sidebar" class="hidden">
+    <h1>₹ Rupee Ledger</h1>
+    <a data-page="dashboard" class="active">📊 Dashboard</a>
+    <a data-page="add">➕ Add Expense</a>
+    <a data-page="transactions">🧾 Transactions</a>
+    <a data-page="analysis">📈 Monthly Analysis</a>
+    <a data-page="insights">💡 Insights</a>
+    <a data-page="income">💰 Income & Savings</a>
+    <a data-page="businesses">🏢 Businesses</a>
+    <a data-page="projects">📁 Projects</a>
+    <a data-page="budgets">🎯 Budgets</a>
+    <a data-page="calendar">📅 Calendar</a>
+    <a data-page="categories">🏷️ Categories</a>
+    <a data-page="reports">📄 Reports</a>
+    <a data-page="backup">💾 Backup</a>
+    <button id="themeBtn">🌙 Dark mode</button>
+    <button id="logoutBtn" type="button" class="logout-btn">Logout</button>
+  </nav>
+
+  <main class="hidden">
+    <div class="scope noprint" id="scopeBar">
+      <button data-scope="all" class="on">Combined</button>
+      <button data-scope="Personal">Personal</button>
+      <button data-scope="Business">Business</button>
+    </div>
+
+    <div class="page" id="page-dashboard">
+      <h2 class="pagetitle">Dashboard</h2>
+      <div id="dashAlerts"></div>
+      <div class="cards">
+        <div class="card"><span>Spent today</span><b id="todayTotal">₹0</b></div>
+        <div class="card"><span>Spent this month</span><b id="monthTotal">₹0</b></div>
+        <div class="card"><span>Personal (this month)</span><b id="personalTotal">₹0</b></div>
+        <div class="card"><span>Business (this month)</span><b id="businessTotal">₹0</b></div>
+        <div class="card"><span>Income (this month)</span><b id="incomeMonth">₹0</b></div>
+        <div class="card"><span>Remaining balance</span><b id="balance">₹0</b></div>
+        <div class="card"><span>Vs last month</span><b id="change">-</b></div>
+      </div>
+      <div class="two">
+        <div class="box">
+          <h3>Where money is spent (this month)</h3>
+          <div class="chartbox"><canvas id="dashPie"></canvas></div>
+        </div>
+        <div class="box">
+          <h3>Last month vs this month</h3>
+          <div class="chartbox"><canvas id="dashBar"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-add">
+      <h2 class="pagetitle" id="formTitle">Add Expense</h2>
+      <div class="box narrow">
+        <label>Expense title<input id="title" placeholder="e.g. Lunch, Office rent"></label>
+        <label>Amount (₹)<input id="amount" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label>Date<input id="date" type="date"></label>
+        <label>Expense type
+          <select id="type">
+            <option>Personal</option>
+            <option>Business</option>
+          </select>
+        </label>
+        <label>Business
+          <select id="expenseBusiness">
+            <option value="">No business selected</option>
+          </select>
+        </label>
+        <label>Project
+          <select id="expenseProject">
+            <option value="">No project selected</option>
+          </select>
+        </label>
+        <label>Category<select id="category"></select></label>
+        <label>Payment method
+          <select id="payment">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Bank Transfer</option>
+            <option>Debit/Credit Card</option>
+          </select>
+        </label>
+        <label>Receipt / bill (optional - filename is saved)
+          <input id="receipt" type="file" accept="image/*,.pdf">
+        </label>
+        <label>Description / notes<textarea id="notes" rows="2"></textarea></label>
+        <button id="addBtn" class="primary">Save expense</button>
+        <button id="cancelBtn" class="hidden">Cancel edit</button>
+        <p id="addMsg" class="msg"></p>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-transactions">
+      <h2 class="pagetitle">Transactions</h2>
+      <div class="box">
+        <div class="row">
+          <input id="fSearch" placeholder="Search by name">
+          <input id="fDate" type="date" title="Exact date">
+          <input id="fMonth" type="month" title="Month">
+          <input id="fYear" type="number" placeholder="Year" style="width:90px">
+          <select id="fType">
+            <option value="">All types</option>
+            <option>Personal</option>
+            <option>Business</option>
+          </select>
+          <select id="fCategory"><option value="">All categories</option></select>
+          <select id="fPayment">
+            <option value="">All payments</option>
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Bank Transfer</option>
+            <option>Debit/Credit Card</option>
+          </select>
+          <select id="fSort">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="high">Highest amount</option>
+            <option value="low">Lowest amount</option>
+          </select>
+          <button id="clearFilters">Clear</button>
+        </div>
+        <p id="filterTotal" class="muted"></p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Name</th><th>Type</th><th>Category</th><th>Payment</th><th>Amount</th><th></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-analysis">
+      <h2 class="pagetitle">Monthly Analysis</h2>
+      <p id="analysisEmpty" class="box hidden">Add some expenses to see the analysis.</p>
+      <div id="analysisBody">
+        <div class="row"><label>Month <select id="aMonth"></select></label></div>
+        <div class="cards">
+          <div class="card"><span>Total in selected month</span><b id="aTotal">₹0</b></div>
+          <div class="card"><span>Vs previous month</span><b id="aChange">-</b></div>
+          <div class="card"><span>Highest spending month</span><b id="aHigh">-</b></div>
+          <div class="card"><span>Lowest spending month</span><b id="aLow">-</b></div>
+          <div class="card"><span>Highest category</span><b id="aTopCat">-</b></div>
+        </div>
+        <div class="two">
+          <div class="box"><h3>Category-wise breakdown</h3><div class="chartbox"><canvas id="aPie"></canvas></div></div>
+          <div class="box"><h3>Top 5 categories</h3><div id="aTop5"></div></div>
+          <div class="box"><h3>Personal vs Business by month</h3><div class="chartbox"><canvas id="aBar"></canvas></div></div>
+          <div class="box"><h3>Spending trend</h3><div class="chartbox"><canvas id="aLine"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-insights">
+      <h2 class="pagetitle">Smart Insights</h2>
+      <div class="box"><ul id="insightList"></ul><p class="muted" id="insightNote"></p></div>
+    </div>
+
+    <div class="page hidden" id="page-income">
+      <h2 class="pagetitle">Income & Savings</h2>
+      <div class="cards">
+        <div class="card"><span>Personal income (month)</span><b id="incP">₹0</b></div>
+        <div class="card"><span>Business income (month)</span><b id="incB">₹0</b></div>
+        <div class="card"><span>Other income (month)</span><b id="incO">₹0</b></div>
+        <div class="card"><span>Total income (month)</span><b id="incT">₹0</b></div>
+        <div class="card"><span>Total expenses (month)</span><b id="incE">₹0</b></div>
+        <div class="card"><span>Remaining balance</span><b id="incBal">₹0</b></div>
+        <div class="card"><span>Monthly savings</span><b id="incSave">₹0</b></div>
+      </div>
+      <div class="two">
+        <div class="box">
+          <h3>Add income</h3>
+          <label>Source
+            <select id="incomeSource">
+              <option>Personal</option><option>Business</option><option>Other</option>
+            </select>
+          </label>
+          <label>Business
+            <select id="incomeBusiness"><option value="">No business selected</option></select>
+          </label>
+          <label>Project
+            <select id="incomeProject"><option value="">No project selected</option></select>
+          </label>
+          <label>Amount (₹)<input id="incomeAmount" type="number" min="0" step="0.01"></label>
+          <label>Date<input id="incomeDate" type="date"></label>
+          <label>Note<input id="incomeNote"></label>
+          <button id="addIncomeBtn" class="primary">Add income</button>
+        </div>
+        <div class="box">
+          <h3>Income entries</h3>
+          <div class="tablewrap"><table><tbody id="incomeBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-businesses">
+      <h2 class="pagetitle">Business Management</h2>
+      <div class="two">
+        <div class="box">
+          <h3 id="businessFormTitle">Add business</h3>
+          <input type="hidden" id="businessEditId">
+          <label>Business name<input id="businessName" placeholder="Business name"></label>
+          <label>Business type
+            <select id="businessType">
+              <option>Other</option><option>Agency</option><option>Retail</option>
+              <option>Services</option><option>Freelance</option><option>Online Store</option>
+              <option>Consulting</option><option>Manufacturing</option>
+            </select>
+          </label>
+          <label>Description<textarea id="businessDescription" rows="3"></textarea></label>
+          <button id="saveBusinessBtn" class="primary">Save business</button>
+          <button id="cancelBusinessBtn" type="button">Cancel edit</button>
+        </div>
+        <div class="box">
+          <h3>Your businesses</h3>
+          <div id="businessList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-projects">
+      <h2 class="pagetitle">Project Management</h2>
+      <div class="two">
+        <div class="box">
+          <h3 id="projectFormTitle">Add project</h3>
+          <input type="hidden" id="projectEditId">
+          <label>Business<select id="projectBusiness"><option value="">Select business</option></select></label>
+          <label>Project name<input id="projectName" placeholder="Project name"></label>
+          <label>Client name<input id="projectClient" placeholder="Client name"></label>
+          <label>Description<textarea id="projectDescription" rows="2"></textarea></label>
+          <label>Start date<input id="projectStart" type="date"></label>
+          <label>End date<input id="projectEnd" type="date"></label>
+          <label>Project budget (₹)<input id="projectBudget" type="number" min="0" step="0.01"></label>
+          <label>Status
+            <select id="projectStatus">
+              <option>Active</option><option>On Hold</option><option>Completed</option><option>Cancelled</option>
+            </select>
+          </label>
+          <button id="saveProjectBtn" class="primary">Save project</button>
+          <button id="cancelProjectBtn" type="button">Cancel edit</button>
+        </div>
+        <div class="box">
+          <h3>Your projects</h3>
+          <div id="projectList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-budgets">
+      <h2 class="pagetitle">Budgets (this month)</h2>
+      <div id="budAlerts"></div>
+      <div class="two">
+        <div class="box">
+          <h3>Monthly limits (₹)</h3>
+          <label>Overall<input id="bOverall" type="number" min="0"></label>
+          <label>Personal<input id="bPersonal" type="number" min="0"></label>
+          <label>Business<input id="bBusiness" type="number" min="0"></label>
+          <button id="saveBudgetBtn" class="primary">Save limits</button>
+          <h3 style="margin-top:16px">Used / remaining</h3>
+          <div id="budStatus"></div>
+        </div>
+        <div class="box">
+          <h3>Category budgets (₹)</h3>
+          <div class="tablewrap"><table><tbody id="catBudBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-calendar">
+      <h2 class="pagetitle">Calendar</h2>
+      <div class="row"><button id="calPrev">◀</button><b id="calTitle"></b><button id="calNext">▶</button></div>
+      <div class="box"><div class="cal" id="calGrid"></div></div>
+      <div class="box" style="margin-top:12px"><h3 id="calDayTitle"></h3><div id="calDayList"></div></div>
+    </div>
+
+    <div class="page hidden" id="page-categories">
+      <h2 class="pagetitle">Categories</h2>
+      <div class="two">
+        <div class="box">
+          <h3>Personal categories</h3><div id="catListPersonal"></div>
+          <div class="row"><input id="newCatPersonal" placeholder="New category"><button class="primary" id="addCatPersonal">Add</button></div>
+        </div>
+        <div class="box">
+          <h3>Business categories</h3><div id="catListBusiness"></div>
+          <div class="row"><input id="newCatBusiness" placeholder="New category"><button class="primary" id="addCatBusiness">Add</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-reports">
+      <h2 class="pagetitle">Reports</h2>
+      <div class="box noprint">
+        <div class="row">
+          <label>Report<select id="rKind">
+            <option value="month">Monthly</option><option value="year">Yearly</option>
+            <option value="Personal">Personal</option><option value="Business">Business</option>
+            <option value="category">Category-wise</option>
+          </select></label>
+          <label>Month<select id="rMonth"></select></label>
+          <label>Year<select id="rYear"></select></label>
+          <label>Category<select id="rCategory"></select></label>
+        </div>
+        <button class="primary" id="rExcel">Download Excel</button>
+        <button id="rPdf">Download PDF</button>
+        <p class="muted">PDF: in the print window choose "Save as PDF" as the destination.</p>
+      </div>
+      <div class="box" id="reportPreview" style="margin-top:12px"></div>
+    </div>
+
+    <div class="page hidden" id="page-backup">
+      <h2 class="pagetitle">Backup & Restore</h2>
+      <div class="two">
+        <div class="box"><h3>Backup</h3><p>Download all your data as a file.</p><button class="primary" id="backupBtn">Download backup</button></div>
+        <div class="box"><h3>Restore</h3><p>Choose a backup file to restore your data.</p><input type="file" id="restoreFile" accept=".json"></div>
+        <div class="box"><h3>Danger zone</h3><button class="del" id="eraseBtn">Erase all data</button></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-data.js"></script>
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
